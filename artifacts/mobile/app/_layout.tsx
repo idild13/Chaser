@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -16,6 +17,13 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BusinessProfileProvider } from "@/context/BusinessProfileContext";
 import { InvoicesProvider } from "@/context/InvoicesContext";
+
+// Web Analytics - only imported on web platform
+let Analytics: React.ComponentType | null = null;
+if (Platform.OS === "web") {
+  // Dynamic import for web-only
+  Analytics = require("@vercel/analytics/react").Analytics;
+}
 
 SplashScreen.preventAutoHideAsync();
 
@@ -54,6 +62,7 @@ export default function RootLayout() {
               <GestureHandlerRootView>
                 <KeyboardProvider>
                   <RootLayoutNav />
+                  {Analytics && <Analytics />}
                 </KeyboardProvider>
               </GestureHandlerRootView>
             </InvoicesProvider>
